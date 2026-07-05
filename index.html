@@ -552,9 +552,9 @@
 
   <div class="drawer-foot" id="drawerStepPayment" style="display:none;">
     <button class="btn btn-ghost" style="width:100%; justify-content:center; margin-bottom:14px;" onclick="backToCart()">← Retour au panier</button>
-    <button class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;" onclick="payOnline()">Payer en ligne (carte / TWINT)</button>
-    <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="showInvoiceForm()">Commander par facture / virement</button>
-    <p class="submit-note" style="margin-top:12px;">Le paiement en ligne est sécurisé par Stripe. NoxasCrafts n'a jamais accès à vos coordonnées bancaires.</p>
+    <button class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;" onclick="showInvoiceForm('TWINT')">Payer par TWINT</button>
+    <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="showInvoiceForm('Virement bancaire')">Payer par virement bancaire</button>
+    <p class="submit-note" style="margin-top:12px;">Après validation, vous recevrez par e-mail les instructions de paiement (lien TWINT ou coordonnées bancaires). La pièce est mise en fabrication dès réception du paiement.</p>
   </div>
 
   <div class="drawer-foot" id="drawerStepInvoice" style="display:none;">
@@ -562,6 +562,11 @@
     <form id="invoiceForm" name="commande-facture" method="POST" data-netlify="true" netlify-honeypot="bot-field">
       <input type="hidden" name="form-name" value="commande-facture">
       <p style="display:none;"><label>Ne pas remplir : <input name="bot-field"></label></p>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:6px;">Mode de paiement choisi</label>
+        <input type="text" id="invoicePaymentMethodDisplay" disabled style="opacity:0.7;">
+        <input type="hidden" name="mode_paiement" id="invoicePaymentMethodField">
+      </div>
       <div style="margin-bottom:12px;">
         <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:6px;">Nom complet</label>
         <input type="text" name="nom" required>
@@ -571,19 +576,23 @@
         <input type="email" name="email" required>
       </div>
       <div style="margin-bottom:12px;">
+        <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:6px;">Téléphone (utile pour TWINT)</label>
+        <input type="tel" name="telephone">
+      </div>
+      <div style="margin-bottom:12px;">
         <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:6px;">Adresse de livraison</label>
         <textarea name="adresse" required style="min-height:60px;"></textarea>
       </div>
       <input type="hidden" name="commande" id="invoiceCommandeField">
       <input type="hidden" name="total" id="invoiceTotalField">
       <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Confirmer ma commande</button>
-      <p class="submit-note" style="margin-top:10px;">Vous recevrez les coordonnées bancaires (IBAN) par e-mail pour effectuer le virement. La pièce est mise en fabrication dès réception du paiement.</p>
+      <p class="submit-note" style="margin-top:10px;" id="invoiceNote">Vous recevrez les instructions de paiement par e-mail. La pièce est mise en fabrication dès réception du paiement.</p>
     </form>
   </div>
 
   <div class="drawer-foot" id="drawerStepDone" style="display:none;">
     <p style="text-align:center; color:var(--bronze-bright); font-family:'Cinzel',serif; margin-bottom:8px;">Commande envoyée ✓</p>
-    <p class="submit-note" style="text-align:center;">Vous allez recevoir un e-mail avec les coordonnées bancaires. Merci pour votre confiance !</p>
+    <p class="submit-note" style="text-align:center;">Vous allez recevoir un e-mail avec les instructions de paiement. Merci pour votre confiance !</p>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -592,6 +601,8 @@
 <form name="commande-facture" data-netlify="true" netlify-honeypot="bot-field" hidden>
   <input type="text" name="nom">
   <input type="email" name="email">
+  <input type="tel" name="telephone">
+  <input type="text" name="mode_paiement">
   <textarea name="adresse"></textarea>
   <textarea name="commande"></textarea>
   <input type="text" name="total">
@@ -736,43 +747,22 @@
     showStep('drawerStepChoice');
   }
 
-  function showInvoiceForm(){
+  function showInvoiceForm(method){
     const items = cartItemsList();
     const total = cartTotalValue();
     const summary = items.map(i => `${i.name} (x${i.quantity}) — ${(i.price*i.quantity).toFixed(2)} CHF`).join('\n');
     document.getElementById('invoiceCommandeField').value = summary;
     document.getElementById('invoiceTotalField').value = total.toFixed(2) + ' CHF';
+    document.getElementById('invoicePaymentMethodField').value = method;
+    document.getElementById('invoicePaymentMethodDisplay').value = method;
+    const note = document.getElementById('invoiceNote');
+    note.textContent = method === 'TWINT'
+      ? 'Vous recevrez un lien de paiement TWINT par e-mail pour le montant exact. La pièce est mise en fabrication dès réception du paiement.'
+      : 'Vous recevrez les coordonnées bancaires (IBAN) par e-mail pour effectuer le virement. La pièce est mise en fabrication dès réception du paiement.';
     showStep('drawerStepInvoice');
   }
 
-  // ---------- paiement en ligne via Stripe (fonction Netlify) ----------
-  async function payOnline(){
-    const items = cartItemsList();
-    if(items.length === 0){ showToast('Votre panier est vide.'); return; }
-    const btn = event.target;
-    const originalText = btn.textContent;
-    btn.textContent = 'Redirection…';
-    btn.disabled = true;
-    try {
-      const res = await fetch('/.netlify/functions/create-checkout', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ items })
-      });
-      const data = await res.json();
-      if(data.url){
-        window.location.href = data.url;
-      } else {
-        throw new Error(data.error || 'Erreur inconnue');
-      }
-    } catch(err){
-      showToast("Le paiement en ligne n'est pas encore configuré sur ce site.");
-      btn.textContent = originalText;
-      btn.disabled = false;
-    }
-  }
-
-  // ---------- soumission du formulaire facture/virement (Netlify Forms) ----------
+  // ---------- soumission du formulaire de commande (Netlify Forms) ----------
   document.getElementById('invoiceForm').addEventListener('submit', function(e){
     e.preventDefault();
     const form = e.target;

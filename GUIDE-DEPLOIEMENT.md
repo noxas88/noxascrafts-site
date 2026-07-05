@@ -1,100 +1,97 @@
 # Guide de mise en ligne — NoxasCrafts
 
-Ce guide t'accompagne pour publier le site et activer les paiements.
-Compte à créer toi-même à chaque étape (je ne peux pas créer de comptes
-ou entrer tes identifiants à ta place) — mais tout le code est déjà prêt.
+## Où on en est
+
+✅ Site en ligne : **https://noxascrafts.netlify.app**
+✅ Commande par virement bancaire : fonctionnelle
+✅ Commande par TWINT : fonctionnelle (processus manuel, voir ci-dessous)
+❌ Paiement automatique par carte (Stripe) : abandonné, pas nécessaire
 
 ---
 
-## Étape 1 — Créer un compte Netlify (hébergement, gratuit)
+## Comment fonctionne le paiement maintenant
 
-1. Va sur **netlify.com** → "Sign up" (tu peux t'inscrire avec ton e-mail ou GitHub).
-2. Une fois connecté, clique sur **"Add new site" → "Deploy manually"**.
-3. Fais glisser le dossier complet du site (tous les fichiers que je t'ai donnés :
-   `index.html`, `success.html`, `cancel.html`, les pages légales, le dossier
-   `netlify/`, `netlify.toml`, `package.json`, les images) dans la zone de dépôt.
-4. Netlify te donne immédiatement une adresse du type
-   `https://nom-au-hasard.netlify.app` — ton site est en ligne.
+Le site n'a **aucun système de paiement automatique intégré** — c'est un choix
+volontaire pour rester 100% conforme aux règles de TWINT et éviter les frais
+Stripe. Le processus est semi-manuel, ce qui reste tout à fait gérable au
+volume d'une petite boutique artisanale :
 
-> Note technique : les fonctions de paiement (`netlify/functions/create-checkout.js`)
-> nécessitent que Netlify installe le paquet `stripe`. Si tu déploies en glissant le
-> dossier (drag & drop), Netlify n'installera pas automatiquement les dépendances
-> `npm`. La méthode fiable est de connecter un dépôt GitHub (étape 1bis ci-dessous) —
-> dis-le-moi et je t'aide à créer ce dépôt avec Claude Code ou en te guidant pas à pas.
-
-### Étape 1bis (recommandée) — Déploiement via GitHub
-1. Crée un compte sur **github.com** (gratuit).
-2. Crée un nouveau dépôt, par exemple `noxascrafts-site`.
-3. Mets-y tous les fichiers du site.
-4. Dans Netlify : "Add new site" → "Import an existing project" → connecte GitHub
-   → choisis ton dépôt. Netlify installera automatiquement `stripe` via `package.json`
-   à chaque mise à jour.
+1. Le client remplit ses coordonnées sur le site et choisit "TWINT" ou
+   "Virement bancaire"
+2. Tu reçois une notification e-mail (via Netlify Forms) avec le détail de
+   la commande, le montant, et les coordonnées du client
+3. **Pour un virement** : tu réponds au client avec ton IBAN
+4. **Pour TWINT** : tu génères un lien ou QR de paiement pour le montant
+   exact depuis le TWINT Business Portal (voir étape ci-dessous), et tu
+   l'envoies au client par e-mail
+5. Une fois le paiement reçu, tu mets la pièce en fabrication
 
 ---
 
-## Étape 2 — Réserver ton nom de domaine
+## Étape A — S'inscrire sur TWINT Business Portal (pour encaisser via TWINT légalement)
 
-1. Passe par un registraire suisse comme **Infomaniak** ou **Switch** (pour un `.ch`),
-   ou tout registraire pour `.com` — compte ~15-20 CHF/an.
-2. Une fois le domaine acheté, dans Netlify : **Site settings → Domain management
-   → Add a domain** → suis les instructions pour pointer ton domaine vers Netlify
-   (ça revient à copier 1-2 lignes de configuration DNS chez ton registraire).
-3. Netlify fournit un certificat HTTPS gratuit automatiquement.
+⚠️ Important : utiliser ton TWINT personnel (lié à ton numéro de téléphone)
+pour encaisser des ventes est interdit par les conditions d'utilisation de
+TWINT, qui précisent explicitement que l'app ne doit pas servir à recevoir
+des paiements liés à des ventes commerciales. Le TWINT Business Portal est
+la solution faite pour ça, et coûte nettement moins cher que Stripe :
+**1.3% par transaction, aucun frais fixe, aucun abonnement.**
 
----
+1. Va sur **twint.ch** → section "Clients commerciaux" → inscription au
+   **TWINT Business Portal** (ou cherche "TWINT Business Portal inscription").
+2. Renseigne ton activité (NoxasCrafts), ton adresse, et l'IBAN de ton
+   compte Bank Cler où tu veux recevoir les paiements.
+3. Une fois validé, tu as accès à un tableau de bord où tu peux générer :
+   - un **QR code / autocollant** à montant fixe ou variable
+   - un **lien de paiement** que tu peux envoyer par e-mail pour un montant
+     précis — c'est celui-là qui sera le plus utile pour tes commandes en
+     ligne.
 
-## Étape 3 — Créer un compte Stripe (paiement carte + TWINT)
-
-1. Va sur **stripe.com** → crée un compte, indique la Suisse comme pays.
-2. Dans le tableau de bord Stripe, active le mode **"Test"** d'abord (en haut à
-   droite) pour faire des essais sans vrai argent.
-3. Va dans **Paramètres → Moyens de paiement** et active **TWINT** (nécessite un
-   compte Stripe activé pour de vrais paiements — l'activation complète demande
-   de renseigner tes informations d'entreprise/IBAN pour recevoir les fonds).
-4. Récupère ta **clé secrète** : **Développeurs → Clés API → Clé secrète**
-   (commence par `sk_test_...` en mode test, `sk_live_...` en mode réel).
-
-### Ajouter la clé dans Netlify (jamais dans le code)
-1. Dans Netlify : **Site settings → Environment variables → Add a variable**.
-2. Nom : `STRIPE_SECRET_KEY`
-3. Valeur : ta clé secrète Stripe (colle-la directement dans Netlify, jamais
-   dans un fichier du site).
-4. Redéploie le site (Netlify le fait automatiquement après l'ajout).
-
-Une fois les tests concluants avec la clé `sk_test_...`, remplace-la par ta
-clé `sk_live_...` pour passer en paiement réel.
+Note : l'inscription peut demander des informations sur ton statut
+d'activité (nom, adresse, éventuellement numéro IDE si tu es enregistré).
+Si tu n'es pas encore inscrit au registre du commerce, tu peux généralement
+t'inscrire comme personne physique exerçant une activité indépendante —
+vérifie les conditions exactes directement sur le portail.
 
 ---
 
-## Étape 4 — Activer les commandes par facture/virement
+## Étape B — Activer les notifications de commande (Netlify Forms)
 
-Le formulaire "Commander par facture / virement" utilise **Netlify Forms**,
-déjà intégré au code — aucune configuration technique nécessaire de ta part
-au-delà du déploiement.
-
-1. Dans Netlify : **Site settings → Forms**, tu verras apparaître le formulaire
-   `commande-facture` après le premier déploiement.
-2. Va dans **Forms → Form notifications → Add notification → Email notification**
-   pour recevoir un e-mail à chaque commande par virement.
-3. Pense à indiquer tes coordonnées bancaires (IBAN) dans l'e-mail de réponse
-   que tu enverras au client, ou je peux t'aider à automatiser un e-mail de
-   confirmation avec l'IBAN pré-rempli (via Make, que tu utilises déjà).
+1. Va sur **app.netlify.com** → ton site **noxascrafts** → **Forms**
+   (dans le menu de gauche)
+2. Tu devrais voir le formulaire **commande-facture** listé, avec les
+   commandes déjà passées en test
+3. Va dans **Form notifications → Add notification → Email notification**
+   pour recevoir un e-mail à chaque nouvelle commande
 
 ---
 
-## Étape 5 — (Optionnel) Automatiser le suivi des commandes avec Make
+## Étape C — Réserver ton nom de domaine (optionnel mais recommandé)
 
-Comme tu utilises déjà Make (Integromat), tu peux :
-- Connecter le module **Netlify** (ou un webhook) pour qu'à chaque nouvelle
-  commande par virement, une ligne soit ajoutée automatiquement dans un
-  Google Sheet, avec envoi d'un e-mail de confirmation au client contenant
-  l'IBAN.
-- Connecter le module **Stripe** de Make pour qu'à chaque paiement en ligne
-  réussi, tu reçoives une notification (WhatsApp, e-mail, Sheet) avec le
-  détail de la commande.
+1. Passe par un registraire suisse comme **Infomaniak** ou **Switch** pour
+   un `.ch` (~15-20 CHF/an), ou n'importe quel registraire pour un `.com`
+2. Dans Netlify : **Site configuration → Domain management → Add a domain**
+3. Suis les instructions pour pointer ton domaine vers Netlify (2-3 lignes
+   de configuration DNS chez ton registraire)
+4. Netlify fournit le certificat HTTPS gratuitement
 
-Dis-moi quand tu es prêt pour cette partie, je peux te fournir un scénario
-Make prêt à importer.
+---
+
+## Ce qu'il reste à personnaliser sur le site
+
+Ces changements se font en éditant les fichiers directement sur GitHub
+(clique sur le fichier → icône crayon "Edit" → modifie → "Commit changes").
+Netlify republie automatiquement le site à chaque modification sur GitHub.
+
+- **`mentions-legales.html`** : remplace les champs `[entre crochets]` par
+  tes vraies informations
+- **`cgv.html`** : vérifie/adapte ta politique de retour
+- **Adresse e-mail** `contact@noxascrafts.ch` dans `index.html`,
+  `mentions-legales.html`, `cgv.html`, `confidentialite.html` : remplace
+  par ta vraie adresse
+- **Catalogue de produits** : dans `index.html`, cherche la partie qui
+  commence par `const products = [` (vers la fin du fichier) — remplace
+  les 6 exemples par tes vraies pièces, prix et descriptions
 
 ---
 
@@ -102,24 +99,10 @@ Make prêt à importer.
 
 | Poste | Coût |
 |---|---|
-| Nom de domaine | ~15-20 CHF/an |
-| Hébergement Netlify | Gratuit (largement suffisant pour ce trafic) |
-| Paiement Stripe | Pas d'abonnement — ~2.9% + 0.30 CHF par paiement carte/TWINT |
-| Make.com (optionnel) | Gratuit jusqu'à 1000 opérations/mois |
+| Hébergement Netlify | Gratuit |
+| Nom de domaine (optionnel) | ~15-20 CHF/an |
+| Virement bancaire | Gratuit |
+| TWINT Business Portal | 1.3% par transaction, aucun frais fixe |
 
-Total mensuel réel hors commissions de vente : proche de 0 CHF, largement dans
-ton budget de 5-20 CHF/mois.
-
----
-
-## Ce qu'il reste à personnaliser dans le code
-
-- `mentions-legales.html` : remplace les champs `[entre crochets]` par tes
-  vraies informations (nom, adresse, statut de l'activité).
-- `cgv.html` : vérifie/adapte ta politique de retour.
-- L'adresse `contact@noxascrafts.ch` dans `index.html`, `mentions-legales.html`,
-  `cgv.html` et `confidentialite.html` : remplace par ta vraie adresse e-mail.
-- Le catalogue de produits (tableau `products` dans `index.html`, vers la fin
-  du fichier) : remplace les 6 exemples par tes vraies pièces, prix et photos.
-
-Dis-moi à quelle étape tu es rendu et je t'aide pour la suite.
+Dis-moi à quelle étape tu es rendu et je t'aide pour la suite — notamment
+pour remplacer les fichiers mis à jour sur GitHub.
