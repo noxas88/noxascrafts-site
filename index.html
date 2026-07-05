@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoxasCrafts — Impression 3D & Créations</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0a0e15;
+    --bg-panel:#131b26;
+    --bg-panel-2:#1a2432;
+    --line:#2a3646;
+    --bronze:#c98f4e;
+    --bronze-bright:#e8b876;
+    --bronze-dim:#8a6a42;
+    --ice:#5ad1ff;
+    --ice-dim:#2c6478;
+    --parchment:#ece5d3;
+    --muted:#8b95a5;
+    --danger:#d97b6b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-deep);
+    color:var(--parchment);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--bronze); color:#12161c;}
+  h1,h2,h3,.display{
+    font-family:'Cinzel',serif;
+    letter-spacing:0.02em;
+    font-weight:600;
+    color:var(--bronze-bright);
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+  button{font-family:inherit; cursor:pointer;}
+
+  /* ---------- starfield background ---------- */
+  .stars{
+    position:fixed; inset:0; z-index:-2;
+    background:
+      radial-gradient(1200px 700px at 20% -10%, rgba(90,209,255,0.05), transparent 60%),
+      radial-gradient(1000px 600px at 90% 10%, rgba(201,143,78,0.06), transparent 60%),
+      #0a0e15;
+  }
+  .stars::before, .stars::after{
+    content:""; position:absolute; inset:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, #fff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 80% 40%, #fff 100%, transparent),
+      radial-gradient(1px 1px at 60% 80%, #fff 100%, transparent),
+      radial-gradient(1px 1px at 30% 60%, #fff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 45% 15%, #fff 100%, transparent),
+      radial-gradient(1px 1px at 95% 75%, #fff 100%, transparent),
+      radial-gradient(1px 1px at 15% 90%, #fff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 70% 55%, #fff 100%, transparent);
+    background-repeat:repeat;
+    background-size:600px 600px;
+    opacity:0.35;
+  }
+  .stars::after{background-size:900px 900px; opacity:0.2; transform:translateY(40px);}
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    padding:16px 0;
+    background:rgba(10,14,21,0);
+    border-bottom:1px solid transparent;
+    transition:background .3s ease, border-color .3s ease, padding .3s ease;
+  }
+  header.scrolled{
+    background:rgba(10,14,21,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    padding:11px 0;
+  }
+  header .wrap{display:flex; align-items:center; justify-content:space-between; gap:24px;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand img{width:38px; height:auto;}
+  .brand .name{font-family:'Cinzel',serif; font-weight:700; font-size:1.05rem; letter-spacing:0.06em; color:var(--parchment);}
+  .brand .name b{color:var(--bronze-bright);}
+  nav.links{display:flex; gap:32px; font-size:0.88rem; letter-spacing:0.02em;}
+  nav.links a{color:var(--muted); position:relative; padding:4px 0; transition:color .2s;}
+  nav.links a:hover{color:var(--bronze-bright);}
+  nav.links a::after{content:""; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--bronze-bright); transition:width .25s ease;}
+  nav.links a:hover::after{width:100%;}
+  .header-actions{display:flex; align-items:center; gap:16px;}
+  .cart-btn{
+    display:flex; align-items:center; gap:8px;
+    background:var(--bg-panel-2); border:1px solid var(--line);
+    padding:9px 14px; border-radius:999px; color:var(--parchment); font-size:0.85rem;
+    transition:border-color .2s;
+  }
+  .cart-btn:hover{border-color:var(--bronze);}
+  .cart-count{
+    background:var(--bronze); color:#12161c; font-weight:700; font-size:0.72rem;
+    width:19px; height:19px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  }
+  .burger{display:none; background:none; border:none; color:var(--parchment); font-size:1.4rem;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:180px 0 90px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    position:relative;
+  }
+  .hero .shield{width:min(300px,70vw); margin-bottom:8px; filter:drop-shadow(0 0 40px rgba(90,209,255,0.12));}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace; color:var(--ice); font-size:0.78rem;
+    letter-spacing:0.18em; text-transform:uppercase; margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before, .eyebrow::after{content:""; width:26px; height:1px; background:var(--ice-dim);}
+  .hero h1{
+    font-size:clamp(2.1rem, 5vw, 3.6rem);
+    max-width:820px; line-height:1.15; margin-bottom:22px;
+  }
+  .hero h1 span{color:var(--parchment); -webkit-text-fill-color:var(--parchment);}
+  .hero p.lead{
+    max-width:560px; color:var(--muted); font-size:1.05rem; margin-bottom:38px;
+  }
+  .hero-ctas{display:flex; gap:16px; flex-wrap:wrap; justify-content:center;}
+  .btn{
+    padding:14px 28px; border-radius:6px; font-size:0.92rem; font-weight:600;
+    letter-spacing:0.02em; border:1px solid transparent; transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{background:linear-gradient(135deg, var(--bronze-bright), var(--bronze)); color:#171008;}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 30px -8px rgba(201,143,78,0.5);}
+  .btn-ghost{border-color:var(--line); color:var(--parchment);}
+  .btn-ghost:hover{border-color:var(--bronze); color:var(--bronze-bright);}
+
+  /* ---------- filament divider (signature element) ---------- */
+  .filament{
+    position:relative; height:90px; margin:10px 0 30px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .filament svg{width:100%; max-width:1180px; height:100%;}
+  .filament path{
+    fill:none; stroke:var(--ice); stroke-width:2; stroke-linecap:round;
+    stroke-dasharray:1400; stroke-dashoffset:1400;
+    filter:drop-shadow(0 0 6px rgba(90,209,255,0.6));
+    animation:draw 2.6s ease forwards;
+    animation-play-state:paused;
+  }
+  .filament.in-view path{animation-play-state:running;}
+  @keyframes draw{to{stroke-dashoffset:0;}}
+
+  /* ---------- marquee strip ---------- */
+  .strip{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    background:var(--bg-panel); overflow:hidden; white-space:nowrap; padding:13px 0;
+  }
+  .strip .track{display:inline-flex; gap:60px; animation:scroll 28s linear infinite; padding-left:60px;}
+  .strip span{font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--bronze-dim); letter-spacing:0.08em; text-transform:uppercase;}
+  .strip span b{color:var(--bronze);}
+  @keyframes scroll{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+
+  /* ---------- section titles ---------- */
+  section{padding:100px 0;}
+  .section-head{max-width:620px; margin:0 auto 56px; text-align:center;}
+  .section-head .eyebrow{justify-content:center;}
+  .section-head h2{font-size:clamp(1.7rem,3.4vw,2.4rem); margin-bottom:14px;}
+  .section-head p{color:var(--muted);}
+
+  /* ---------- product grid ---------- */
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:26px;}
+  .card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
+    overflow:hidden; display:flex; flex-direction:column; transition:transform .25s ease, border-color .25s ease;
+  }
+  .card:hover{transform:translateY(-5px); border-color:var(--bronze-dim);}
+  .card-visual{
+    height:210px; position:relative; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 30%, rgba(255,255,255,0.04), transparent 70%), var(--bg-panel-2);
+    border-bottom:1px solid var(--line);
+  }
+  .gem{
+    width:96px; height:96px;
+    clip-path:polygon(50% 0%, 90% 20%, 100% 60%, 70% 100%, 30% 100%, 0% 60%, 10% 20%);
+    box-shadow:0 0 45px -6px currentColor;
+    transition:transform .4s ease;
+  }
+  .card:hover .gem{transform:rotate(8deg) scale(1.06);}
+  .gem.c1{background:linear-gradient(155deg,#e8b876,#8a6a42); color:#c98f4e;}
+  .gem.c2{background:linear-gradient(155deg,#7fe3ff,#2c6478); color:#5ad1ff; clip-path:polygon(50% 0%,80% 12%,100% 45%,85% 90%,50% 100%,15% 90%,0% 45%,20% 12%);}
+  .gem.c3{background:linear-gradient(155deg,#d9a8f0,#6b4a80); color:#b57ee0; clip-path:polygon(50% 2%,95% 35%,80% 95%,20% 95%,5% 35%);}
+  .gem.c4{background:linear-gradient(155deg,#f0c96b,#a3762e); color:#e8b876; clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%);}
+  .gem.c5{background:linear-gradient(155deg,#8fe3b0,#356850); color:#5ad19c; clip-path:polygon(50% 0%,90% 20%,100% 60%,70% 100%,30% 100%,0% 60%,10% 20%);}
+  .gem.c6{background:linear-gradient(155deg,#e88a8a,#803c3c); color:#e07272; clip-path:polygon(50% 0%,80% 12%,100% 45%,85% 90%,50% 100%,15% 90%,0% 45%,20% 12%);}
+  .badge{
+    position:absolute; top:14px; left:14px; background:rgba(10,14,21,0.75); border:1px solid var(--line);
+    color:var(--ice); font-family:'JetBrains Mono',monospace; font-size:0.66rem; letter-spacing:0.06em;
+    padding:4px 9px; border-radius:999px; text-transform:uppercase;
+  }
+  .card-body{padding:20px 22px 22px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .card-body h3{font-size:1.05rem; color:var(--parchment); font-family:'Inter',sans-serif; font-weight:600;}
+  .card-body .desc{color:var(--muted); font-size:0.87rem; flex:1;}
+  .card-foot{display:flex; align-items:center; justify-content:space-between; margin-top:6px;}
+  .price{font-family:'JetBrains Mono',monospace; color:var(--bronze-bright); font-size:1rem;}
+  .price .sku{display:block; color:var(--muted); font-size:0.68rem; margin-top:2px;}
+  .add-btn{
+    background:var(--bg-panel-2); border:1px solid var(--line); color:var(--parchment);
+    padding:9px 15px; border-radius:6px; font-size:0.82rem; font-weight:600; transition:.2s;
+  }
+  .add-btn:hover{background:var(--bronze); color:#171008; border-color:var(--bronze);}
+  .add-btn.added{background:var(--ice-dim); border-color:var(--ice); color:#eafcff;}
+
+  /* ---------- about / atelier ---------- */
+  .atelier{display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:center;}
+  .atelier h2{font-size:clamp(1.6rem,3vw,2.2rem); margin-bottom:20px;}
+  .atelier p{color:var(--muted); margin-bottom:16px;}
+  .atelier .sig{color:var(--bronze-bright); font-family:'Cinzel',serif; margin-top:22px; font-size:1rem;}
+  .panel{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:26px;
+    font-family:'JetBrains Mono',monospace; font-size:0.85rem;
+  }
+  .panel .row{display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px dashed var(--line); color:var(--muted);}
+  .panel .row:last-child{border-bottom:none;}
+  .panel .row b{color:var(--ice); font-weight:500;}
+  .panel-title{color:var(--bronze-bright); font-family:'Cinzel',serif; font-size:0.95rem; margin-bottom:14px; letter-spacing:0.04em;}
+
+  /* ---------- process ---------- */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:30px;}
+  .step{border-top:1px solid var(--bronze-dim); padding-top:20px;}
+  .step .num{font-family:'JetBrains Mono',monospace; color:var(--bronze); font-size:0.85rem;}
+  .step h3{margin:10px 0 10px; font-size:1.1rem; color:var(--parchment); font-family:'Inter',sans-serif; font-weight:600;}
+  .step p{color:var(--muted); font-size:0.9rem;}
+
+  /* ---------- custom order ---------- */
+  .custom{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:14px;
+    padding:52px; display:grid; grid-template-columns:0.9fr 1.1fr; gap:50px;
+  }
+  .custom h2{font-size:clamp(1.5rem,3vw,2rem); margin-bottom:16px;}
+  .custom p{color:var(--muted); margin-bottom:14px;}
+  .taglist{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;}
+  .tag{border:1px solid var(--line); color:var(--muted); font-size:0.76rem; padding:6px 12px; border-radius:999px; font-family:'JetBrains Mono',monospace;}
+  form{display:flex; flex-direction:column; gap:14px;}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  label{font-size:0.78rem; color:var(--muted); margin-bottom:6px; display:block; letter-spacing:0.03em;}
+  input,select,textarea{
+    width:100%; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:6px;
+    padding:11px 13px; color:var(--parchment); font-family:'Inter',sans-serif; font-size:0.9rem;
+  }
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--bronze);}
+  textarea{resize:vertical; min-height:90px;}
+  .submit-note{font-size:0.76rem; color:var(--muted); margin-top:4px;}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line); padding:50px 0 30px;}
+  .foot-top{display:flex; justify-content:space-between; flex-wrap:wrap; gap:30px; margin-bottom:36px;}
+  .foot-brand{display:flex; align-items:center; gap:12px;}
+  .foot-brand img{width:34px;}
+  .foot-cols{display:flex; gap:64px; flex-wrap:wrap;}
+  .foot-col h4{font-size:0.78rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--bronze); margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-weight:500;}
+  .foot-col a{display:block; color:var(--muted); font-size:0.87rem; margin-bottom:9px; transition:color .2s;}
+  .foot-col a:hover{color:var(--bronze-bright);}
+  .foot-bottom{border-top:1px solid var(--line); padding-top:22px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; color:var(--muted); font-size:0.78rem;}
+
+  /* ---------- cart drawer ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(6,9,14,0.6); backdrop-filter:blur(2px); z-index:90; opacity:0; pointer-events:none; transition:opacity .3s;}
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:fixed; top:0; right:-420px; width:min(420px,92vw); height:100%; background:var(--bg-panel);
+    border-left:1px solid var(--line); z-index:100; transition:right .35s ease; display:flex; flex-direction:column;
+  }
+  .drawer.open{right:0;}
+  .drawer-head{padding:22px 24px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
+  .drawer-head h3{font-size:1.1rem;}
+  .drawer-close{background:none; border:none; color:var(--muted); font-size:1.3rem;}
+  .drawer-items{flex:1; overflow-y:auto; padding:14px 24px;}
+  .drawer-item{display:flex; gap:12px; padding:16px 0; border-bottom:1px solid var(--line); align-items:center;}
+  .drawer-item .gem{width:48px; height:48px; flex-shrink:0;}
+  .drawer-item .info{flex:1;}
+  .drawer-item .info h4{font-size:0.9rem; color:var(--parchment); font-weight:600;}
+  .drawer-item .info .p{font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--bronze-bright);}
+  .qty{display:flex; align-items:center; gap:8px;}
+  .qty button{width:24px; height:24px; border-radius:50%; border:1px solid var(--line); background:none; color:var(--parchment);}
+  .drawer-empty{color:var(--muted); text-align:center; padding:50px 20px; font-size:0.9rem;}
+  .drawer-foot{padding:22px 24px; border-top:1px solid var(--line);}
+  .drawer-foot .total{display:flex; justify-content:space-between; margin-bottom:16px; font-family:'JetBrains Mono',monospace;}
+  .drawer-foot .total b{color:var(--bronze-bright); font-size:1.15rem;}
+  .drawer-foot .btn{width:100%; justify-content:center;}
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px); z-index:200;
+    background:var(--bg-panel-2); border:1px solid var(--bronze); color:var(--parchment); padding:13px 22px;
+    border-radius:8px; font-size:0.85rem; opacity:0; transition:opacity .3s, transform .3s; pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  @media(max-width:920px){
+    nav.links{display:none;}
+    .burger{display:block;}
+    .grid{grid-template-columns:repeat(2,1fr);}
+    .atelier{grid-template-columns:1fr;}
+    .custom{grid-template-columns:1fr; padding:32px;}
+    .steps{grid-template-columns:1fr;}
+    .field-row{grid-template-columns:1fr;}
+  }
+  @media(max-width:600px){
+    .grid{grid-template-columns:1fr;}
+    .foot-top{flex-direction:column;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<header id="header">
+  <div class="wrap">
+    <div class="brand">
+      <img src="logo-shield.png" alt="Blason NoxasCrafts">
+      <span class="name">N<b>O</b>XAS<b>CRAFTS</b></span>
+    </div>
+    <nav class="links">
+      <a href="#creations">Créations</a>
+      <a href="#atelier">L'atelier</a>
+      <a href="#process">Comment ça marche</a>
+      <a href="#custom">Pièce sur mesure</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <button class="cart-btn" onclick="openCart()">
+        <span>Panier</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="burger" onclick="toggleMobileNav()">☰</button>
+    </div>
+  </div>
+  <nav class="links" id="mobileNav" style="display:none; flex-direction:column; gap:0; background:var(--bg-panel); border-top:1px solid var(--line); padding:10px 28px;">
+    <a href="#creations" style="padding:12px 0; border-bottom:1px solid var(--line);">Créations</a>
+    <a href="#atelier" style="padding:12px 0; border-bottom:1px solid var(--line);">L'atelier</a>
+    <a href="#process" style="padding:12px 0; border-bottom:1px solid var(--line);">Comment ça marche</a>
+    <a href="#custom" style="padding:12px 0; border-bottom:1px solid var(--line);">Pièce sur mesure</a>
+    <a href="#contact" style="padding:12px 0;">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap" style="display:flex; flex-direction:column; align-items:center;">
+    <img src="logo-hero.png" alt="NoxasCrafts — Impression 3D & Créations" class="shield">
+    <div class="eyebrow">Atelier artisanal · Valais, Suisse</div>
+    <h1>Le bronze, la lumière, et <span>la précision de la couche fondue.</span></h1>
+    <p class="lead">NoxasCrafts façonne des pièces articulées, des figurines et des décors de jeu, imprimés à la main, un filament à la fois.</p>
+    <div class="hero-ctas">
+      <a href="#creations" class="btn btn-primary">Découvrir les créations</a>
+      <a href="#custom" class="btn btn-ghost">Commander une pièce sur mesure</a>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="track">
+    <span><b>·</b> IMPRESSION FDM HAUTE PRÉCISION</span>
+    <span><b>·</b> PIÈCES ARTICULÉES SUR-MESURE</span>
+    <span><b>·</b> DÉCORS DE TABLE — TERRAIN & DIORAMAS</span>
+    <span><b>·</b> FAIT MAIN EN VALAIS</span>
+    <span><b>·</b> IMPRESSION FDM HAUTE PRÉCISION</span>
+    <span><b>·</b> PIÈCES ARTICULÉES SUR-MESURE</span>
+    <span><b>·</b> DÉCORS DE TABLE — TERRAIN & DIORAMAS</span>
+    <span><b>·</b> FAIT MAIN EN VALAIS</span>
+  </div>
+</div>
+
+<section id="creations">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Le catalogue</div>
+      <h2>Créations en vedette</h2>
+      <p>Chaque pièce est imprimée à la commande, assemblée et articulée à la main avant de quitter l'atelier.</p>
+    </div>
+
+    <div class="grid" id="productGrid">
+      <!-- product cards injected by JS -->
+    </div>
+  </div>
+</section>
+
+<div class="filament" id="divider1">
+  <svg viewBox="0 0 1180 90" preserveAspectRatio="none">
+    <path d="M0,45 C150,10 250,80 400,45 C550,10 650,80 800,45 C900,20 1000,60 1180,40" />
+  </svg>
+</div>
+
+<section id="atelier">
+  <div class="wrap atelier">
+    <div>
+      <div class="eyebrow">L'atelier</div>
+      <h2>Une buse, une bobine, et beaucoup de patience.</h2>
+      <p>NoxasCrafts est né d'une passion pour la Terre du Milieu, les champs de bataille miniatures et les mécanismes qui s'articulent. Chaque création commence par un modèle testé, retravaillé, puis imprimé couche par couche jusqu'à ce que la pièce prenne vie entre les doigts.</p>
+      <p>Basé en Valais, l'atelier imprime aussi bien des dragons de cristal articulés que des décors de bataille pour vos tables de jeu — toujours avec le même soin artisanal, de la première ébauche à l'emballage final.</p>
+      <div class="sig">— Noxas</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Fiche d'atelier</div>
+      <div class="row"><span>Procédé</span><b>FDM — filament PLA/PETG</b></div>
+      <div class="row"><span>Hauteur de couche</span><b>0.12 – 0.20 mm</b></div>
+      <div class="row"><span>Finition</span><b>Poncée & peinte à la main</b></div>
+      <div class="row"><span>Articulation</span><b>Impression sans assemblage</b></div>
+      <div class="row"><span>Délai moyen</span><b>5 – 12 jours</b></div>
+      <div class="row"><span>Origine</span><b>Collombey, Valais 🇨🇭</b></div>
+    </div>
+  </div>
+</section>
+
+<div class="filament" id="divider2">
+  <svg viewBox="0 0 1180 90" preserveAspectRatio="none">
+    <path d="M0,40 C180,70 280,10 430,45 C580,80 680,15 830,45 C960,70 1050,20 1180,50" />
+  </svg>
+</div>
+
+<section id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">De la commande à la livraison</div>
+      <h2>Comment ça marche</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <h3>Choisissez votre pièce</h3>
+        <p>Parcourez le catalogue ou décrivez votre idée pour une création sur mesure.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>Impression & finition</h3>
+        <p>La pièce est imprimée, poncée et peinte à la main dans l'atelier.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>Emballage & envoi</h3>
+        <p>Emballage protecteur et envoi soigné, avec suivi, partout en Suisse et en Europe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="custom">
+  <div class="wrap">
+    <div class="custom">
+      <div>
+        <div class="eyebrow">Sur mesure</div>
+        <h2>Une pièce unique, pensée pour vous</h2>
+        <p>Figurine articulée, décor de bataille pour votre table de jeu, ou objet décoratif — décrivez votre univers et l'atelier vous propose un devis.</p>
+        <div class="taglist">
+          <span class="tag">Seigneur des Anneaux</span>
+          <span class="tag">Warhammer</span>
+          <span class="tag">Terrain & diorama</span>
+          <span class="tag">Décoration</span>
+          <span class="tag">Cadeau personnalisé</span>
+        </div>
+      </div>
+      <form id="customForm">
+        <div class="field-row">
+          <div>
+            <label for="cname">Nom</label>
+            <input id="cname" type="text" placeholder="Votre nom" required>
+          </div>
+          <div>
+            <label for="cemail">E-mail</label>
+            <input id="cemail" type="email" placeholder="vous@exemple.ch" required>
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label for="cuniverse">Univers</label>
+            <select id="cuniverse">
+              <option>Seigneur des Anneaux</option>
+              <option>Warhammer</option>
+              <option>Décoration</option>
+              <option>Autre</option>
+            </select>
+          </div>
+          <div>
+            <label for="cbudget">Budget indicatif (CHF)</label>
+            <input id="cbudget" type="text" placeholder="ex. 40 – 80 CHF">
+          </div>
+        </div>
+        <div>
+          <label for="cdesc">Décrivez votre idée</label>
+          <textarea id="cdesc" placeholder="Taille, couleurs, référence visuelle, délai souhaité..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="justify-content:center;">Envoyer ma demande</button>
+        <p class="submit-note">Votre demande ouvre votre messagerie avec un e-mail pré-rempli à l'atelier — aucune donnée n'est stockée en ligne.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <img src="logo-shield.png" alt="Blason NoxasCrafts">
+        <span class="name display" style="font-size:1rem;">NOXASCRAFTS</span>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>Atelier</h4>
+          <a href="#creations">Créations</a>
+          <a href="#atelier">À propos</a>
+          <a href="#custom">Sur mesure</a>
+        </div>
+        <div class="foot-col">
+          <h4>Contact</h4>
+          <a href="mailto:contact@noxascrafts.ch">contact@noxascrafts.ch</a>
+          <a href="#">Facebook</a>
+          <a href="#">Instagram</a>
+        </div>
+        <div class="foot-col">
+          <h4>Infos</h4>
+          <a href="/cgv.html">Conditions de vente</a>
+          <a href="/confidentialite.html">Confidentialité</a>
+          <a href="/mentions-legales.html">Mentions légales</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 NoxasCrafts — Atelier 3D des Petites Choses. Tous droits réservés.</span>
+      <span class="mono">Collombey, Valais, Suisse</span>
+    </div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Votre panier</h3>
+    <button class="drawer-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+
+  <div class="drawer-foot" id="drawerStepChoice">
+    <div class="total"><span>Sous-total</span><b id="cartTotal">0.00 CHF</b></div>
+    <button class="btn btn-primary" onclick="showPaymentOptions()">Passer la commande</button>
+  </div>
+
+  <div class="drawer-foot" id="drawerStepPayment" style="display:none;">
+    <button class="btn btn-ghost" style="width:100%; justify-content:center; margin-bottom:14px;" onclick="backToCart()">← Retour au panier</button>
+    <button class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;" onclick="payOnline()">Payer en ligne (carte / TWINT)</button>
+    <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="showInvoiceForm()">Commander par facture / virement</button>
+    <p class="submit-note" style="margin-top:12px;">Le paiement en ligne est sécurisé par Stripe. NoxasCrafts n'a jamais accès à vos coordonnées bancaires.</p>
+  </div>
+
+  <div class="drawer-foot" id="drawerStepInvoice" style="display:none;">
+    <button class="btn btn-ghost" style="width:100%; justify-content:center; margin-bottom:14px;" onclick="showPaymentOptions()">← Retour</button>
+    <form id="invoiceForm" name="commande-facture" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="commande-facture">
+      <p style="display:none;"><label>Ne pas remplir : <input name="bot-field"></label></p>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:6px;">Nom complet</label>
+        <input type="text" name="nom" required>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:6px;">E-mail</label>
+        <input type="email" name="email" required>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:6px;">Adresse de livraison</label>
+        <textarea name="adresse" required style="min-height:60px;"></textarea>
+      </div>
+      <input type="hidden" name="commande" id="invoiceCommandeField">
+      <input type="hidden" name="total" id="invoiceTotalField">
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Confirmer ma commande</button>
+      <p class="submit-note" style="margin-top:10px;">Vous recevrez les coordonnées bancaires (IBAN) par e-mail pour effectuer le virement. La pièce est mise en fabrication dès réception du paiement.</p>
+    </form>
+  </div>
+
+  <div class="drawer-foot" id="drawerStepDone" style="display:none;">
+    <p style="text-align:center; color:var(--bronze-bright); font-family:'Cinzel',serif; margin-bottom:8px;">Commande envoyée ✓</p>
+    <p class="submit-note" style="text-align:center;">Vous allez recevoir un e-mail avec les coordonnées bancaires. Merci pour votre confiance !</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- Formulaire statique caché : permet à Netlify de détecter le formulaire au build -->
+<form name="commande-facture" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="text" name="nom">
+  <input type="email" name="email">
+  <textarea name="adresse"></textarea>
+  <textarea name="commande"></textarea>
+  <input type="text" name="total">
+</form>
+
+<script>
+  // ---------- header scroll state ----------
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  function toggleMobileNav(){
+    const nav = document.getElementById('mobileNav');
+    nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+  }
+
+  // ---------- filament draw-on-scroll ----------
+  const filaments = document.querySelectorAll('.filament');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in-view'); });
+  }, {threshold:0.4});
+  filaments.forEach(f => io.observe(f));
+
+  // ---------- product data ----------
+  const products = [
+    {id:'p1', name:'Dragon de cristal articulé — Bronze', desc:'Figurine articulée, imprimée sans assemblage, finition bronze poli.', price:38, gem:'c1', sku:'NX-DR-001'},
+    {id:'p2', name:'Dragon de cristal articulé — Givre', desc:'Version translucide bleu givre, avec base étoilée assortie.', price:42, gem:'c2', sku:'NX-DR-002'},
+    {id:'p3', name:'Serpent-dragon articulé — Améthyste', desc:'Longue silhouette serpentine, articulation fluide, teinte violette.', price:36, gem:'c3', sku:'NX-DR-003'},
+    {id:'p4', name:'Tour en ruines — Décor de bataille', desc:'Élément de terrain modulaire pour tables Warhammer, échelle 28mm.', price:29, gem:'c4', sku:'NX-TR-010'},
+    {id:'p5', name:'Porte de la Moria — Diorama mural', desc:'Reproduction stylisée pour étagère ou décor de plateau.', price:54, gem:'c5', sku:'NX-LO-021'},
+    {id:'p6', name:'Bougeoir dragon enroulé', desc:"Objet décoratif fonctionnel, dragon enroulé autour d'un socle à bougie.", price:24, gem:'c6', sku:'NX-DC-005'},
+  ];
+
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = products.map(p => `
+    <div class="card">
+      <div class="card-visual">
+        <span class="badge">${p.sku}</span>
+        <div class="gem ${p.gem}"></div>
+      </div>
+      <div class="card-body">
+        <h3>${p.name}</h3>
+        <p class="desc">${p.desc}</p>
+        <div class="card-foot">
+          <div class="price">${p.price.toFixed(2)} CHF<span class="sku">Pièce unique imprimée à la commande</span></div>
+          <button class="add-btn" data-id="${p.id}" onclick="addToCart('${p.id}', this)">Ajouter</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // ---------- cart state ----------
+  let cart = {};
+
+  function addToCart(id, btn){
+    cart[id] = (cart[id] || 0) + 1;
+    renderCart();
+    showToast('Ajouté au panier ✓');
+    if(btn){
+      btn.classList.add('added');
+      btn.textContent = 'Ajouté ✓';
+      setTimeout(() => { btn.classList.remove('added'); btn.textContent = 'Ajouter'; }, 1200);
+    }
+  }
+
+  function changeQty(id, delta){
+    if(!cart[id]) return;
+    cart[id] += delta;
+    if(cart[id] <= 0) delete cart[id];
+    renderCart();
+  }
+
+  function renderCart(){
+    const items = Object.entries(cart);
+    const countEl = document.getElementById('cartCount');
+    const totalCount = items.reduce((s,[,q]) => s+q, 0);
+    countEl.textContent = totalCount;
+
+    const container = document.getElementById('drawerItems');
+    if(items.length === 0){
+      container.innerHTML = '<div class="drawer-empty">Votre panier est vide.<br>Ajoutez une création pour commencer.</div>';
+    } else {
+      container.innerHTML = items.map(([id, qty]) => {
+        const p = products.find(x => x.id === id);
+        return `
+          <div class="drawer-item">
+            <div class="gem ${p.gem}" style="box-shadow:none;"></div>
+            <div class="info">
+              <h4>${p.name}</h4>
+              <div class="p">${(p.price*qty).toFixed(2)} CHF</div>
+            </div>
+            <div class="qty">
+              <button onclick="changeQty('${id}',-1)">−</button>
+              <span class="mono">${qty}</span>
+              <button onclick="changeQty('${id}',1)">+</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    const total = items.reduce((s,[id,q]) => {
+      const p = products.find(x => x.id === id);
+      return s + p.price * q;
+    }, 0);
+    document.getElementById('cartTotal').textContent = total.toFixed(2) + ' CHF';
+  }
+
+  function openCart(){
+    document.getElementById('drawer').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+    showStep('drawerStepChoice');
+  }
+  function closeCart(){
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  function cartItemsList(){
+    return Object.entries(cart).map(([id, qty]) => {
+      const p = products.find(x => x.id === id);
+      return { id, name: p.name, price: p.price, quantity: qty };
+    });
+  }
+
+  function cartTotalValue(){
+    return cartItemsList().reduce((s, i) => s + i.price * i.quantity, 0);
+  }
+
+  function showStep(stepId){
+    ['drawerStepChoice','drawerStepPayment','drawerStepInvoice','drawerStepDone'].forEach(id => {
+      document.getElementById(id).style.display = (id === stepId) ? 'block' : 'none';
+    });
+  }
+
+  function showPaymentOptions(){
+    if(cartItemsList().length === 0){ showToast('Votre panier est vide.'); return; }
+    showStep('drawerStepPayment');
+  }
+
+  function backToCart(){
+    showStep('drawerStepChoice');
+  }
+
+  function showInvoiceForm(){
+    const items = cartItemsList();
+    const total = cartTotalValue();
+    const summary = items.map(i => `${i.name} (x${i.quantity}) — ${(i.price*i.quantity).toFixed(2)} CHF`).join('\n');
+    document.getElementById('invoiceCommandeField').value = summary;
+    document.getElementById('invoiceTotalField').value = total.toFixed(2) + ' CHF';
+    showStep('drawerStepInvoice');
+  }
+
+  // ---------- paiement en ligne via Stripe (fonction Netlify) ----------
+  async function payOnline(){
+    const items = cartItemsList();
+    if(items.length === 0){ showToast('Votre panier est vide.'); return; }
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = 'Redirection…';
+    btn.disabled = true;
+    try {
+      const res = await fetch('/.netlify/functions/create-checkout', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ items })
+      });
+      const data = await res.json();
+      if(data.url){
+        window.location.href = data.url;
+      } else {
+        throw new Error(data.error || 'Erreur inconnue');
+      }
+    } catch(err){
+      showToast("Le paiement en ligne n'est pas encore configuré sur ce site.");
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+  }
+
+  // ---------- soumission du formulaire facture/virement (Netlify Forms) ----------
+  document.getElementById('invoiceForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const form = e.target;
+    const data = new FormData(form);
+    fetch('/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams(data).toString()
+    }).then(() => {
+      showStep('drawerStepDone');
+      cart = {};
+      renderCart();
+    }).catch(() => {
+      showToast("Erreur d'envoi. Réessayez ou écrivez-nous directement par e-mail.");
+    });
+  });
+
+  // ---------- custom order form ----------
+  document.getElementById('customForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('cname').value;
+    const email = document.getElementById('cemail').value;
+    const universe = document.getElementById('cuniverse').value;
+    const budget = document.getElementById('cbudget').value;
+    const desc = document.getElementById('cdesc').value;
+    const body = encodeURIComponent(
+      `Nom: ${name}\\nE-mail: ${email}\\nUnivers: ${universe}\\nBudget indicatif: ${budget}\\n\\nDescription:\\n${desc}`
+    );
+    window.location.href = `mailto:contact@noxascrafts.ch?subject=Demande de pièce sur mesure&body=${body}`;
+  });
+
+  // ---------- toast ----------
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  renderCart();
+</script>
+
+</body>
+</html>
